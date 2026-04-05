@@ -1,0 +1,37 @@
+# configs/training_config.yaml
+# All hyperparameters for the QLoRA fine-tuning run.
+
+# --- Model ---
+model_name: "mistralai/Mistral-7B-v0.3"
+load_in_4bit: true                # quantize base model to 4-bit (saves VRAM)
+bnb_4bit_compute_dtype: "float16" # math precision during training
+bnb_4bit_quant_type: "nf4"       # NormalFloat4 — best quantization scheme for LLMs
+
+# --- LoRA ---
+lora_r: 16              # rank of the adapter matrices (higher = more capacity, more VRAM)
+lora_alpha: 32           # scaling factor (rule of thumb: 2x lora_r)
+lora_dropout: 0.05       # dropout on adapter layers
+target_modules:          # which layers inside Mistral get adapters
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+# --- Training ---
+num_train_epochs: 3
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4    # effective batch size = 4 * 4 = 16
+learning_rate: 2.0e-4
+lr_scheduler_type: "cosine"
+warmup_ratio: 0.03
+max_seq_length: 512               # PubMedQA abstracts fit within this
+logging_steps: 25
+save_steps: 200
+
+# --- Dataset ---
+dataset_name: "qiaojin/PubMedQA"
+dataset_config: "pqa_artificial"  # 211K auto-labeled examples for training
+test_config: "pqa_labeled"        # 1K expert-labeled examples for evaluation
+
+# --- Output ---
+output_dir: "./outputs/adapter"

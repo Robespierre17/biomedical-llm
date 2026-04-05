@@ -1,0 +1,7 @@
+transformers>=4.40.0
+peft>=0.11.0
+# bitsandbytes — install on Colab only (needs CUDA GPU)
+trl>=0.8.0
+datasets>=2.19.0
+accelerate>=0.30.0
+scipy
